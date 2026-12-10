@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f7f5f0">
+    <meta name="description" content="Tell Modern Villa about your project and request a personalized design quotation.">
+    <title>Get a Quote | Modern Villa</title>
+    <link rel="stylesheet" href="css/pages.css">
+    <link rel="stylesheet" href="css/components.css">
+    <script src="js/main.js" defer></script>
+    <script src="js/forms.js" defer></script>
+</head>
+<body>
+    <div class="social-strip" aria-label="Social media">
+            <div class="social-strip-inner">
+                <span class="social-label">Follow Modern Villa</span>
+                <div class="social-links">
+                    <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle class="social-icon-dot" cx="17.5" cy="6.5" r="1"></circle></svg>
+                    </a>
+                    <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="facebook-mark" d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3-.1-1.4-.1-2.7-.1-2.7 0-4.5 1.6-4.5 4.6V10H7v3h2.6v8h3.9z"></path></svg>
+                    </a>
+                    <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="tiktok-mark" d="M19.6 7.2a5.8 5.8 0 0 1-3.9-3.9A6.8 6.8 0 0 1 15.4 2h-3.5v13.2a2.9 2.9 0 1 1-2.9-2.9c.3 0 .7.1 1 .2V9a6.9 6.9 0 1 0 5.4 6.7V8.9a9.1 9.1 0 0 0 5.3 1.7V7.2z"></path></svg>
+                    </a>
+                </div>
+            </div>
+    </div>
+    <header class="site-header">
+        <nav class="navbar" aria-label="Main navigation">
+            <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">
+                <span></span><span></span><span></span>
+            </button>
+            <a class="brand" href="index.html" aria-label="Modern Villa home">
+                <span class="brand-title">Modern Villa</span>
+                <span class="brand-subtitle">Luxury Living</span>
+            </a>
+            <div class="nav-links" id="primary-navigation">
+                <a class="nav-link" href="index.html">Home</a>
+                <a class="nav-link" href="product.html">Kitchens</a>
+                <a class="nav-link" href="ourWork.html">Our work</a>
+                <a class="nav-link" href="inspiration.html">Inspiration</a>
+                <a class="nav-link" href="about.html">About</a>
+                <a class="nav-link" href="contact.html">Contact</a>
+                <a class="nav-cta" href="qoute.html" aria-current="page">Get a qoute</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="quote-page">
+        <section class="quote-layout" aria-labelledby="quote-title">
+            <div class="quote-intro">
+                <p class="quote-kicker">YOUR NEXT CHAPTER STARTS HERE</p>
+                <h1 id="quote-title">Let's create a space that feels like yours.</h1>
+                <p>Tell us a little about your project. Our team will be in touch to discuss ideas, options and a tailored quotation.</p>
+                <div class="quote-note">
+                    <span class="quote-note-mark" aria-hidden="true">M</span>
+                    <span>Thoughtful design, made around you.</span>
+                </div>
+            </div>
+
+            <form class="quote-form" id="quote-form" action="#" method="post">
+                <div class="quote-form-heading">
+                    <p class="quote-kicker">PROJECT ENQUIRY</p>
+                    <h2>Request a quotation</h2>
+                    <p>Fields marked with <span aria-hidden="true">*</span> are required.</p>
+                </div>
+
+                <div class="quote-fields">
+                    <div class="form-field">
+                        <label for="first-name">First name <span>*</span></label>
+                        <input id="first-name" name="first_name" type="text" autocomplete="given-name" placeholder="e.g. Alex" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="last-name">Last name <span>*</span></label>
+                        <input id="last-name" name="last_name" type="text" autocomplete="family-name" placeholder="e.g. Morgan" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="email">Email address <span>*</span></label>
+                        <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="phone">Cell number <span>*</span></label>
+                        <div class="phone-field">
+                            <select id="country-code" name="country_code" aria-label="Country calling code" required>
+                                <option value="+27" selected>ZA +27</option>
+                                <option value="+266">LS +266</option>
+                                <option value="+267">BW +267</option>
+                                <option value="+264">NA +264</option>
+                                <option value="+268">SZ +268</option>
+                                <option value="+263">ZW +263</option>
+                                <option value="+258">MZ +258</option>
+                                <option value="+260">ZM +260</option>
+                                <option value="+265">MW +265</option>
+                                <option value="+234">NG +234</option>
+                                <option value="+254">KE +254</option>
+                                <option value="+233">GH +233</option>
+                                <option value="+44">UK +44</option>
+                                <option value="+1">US/CA +1</option>
+                                <option value="+61">AU +61</option>
+                                <option value="+91">IN +91</option>
+                            </select>
+                            <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="00 000 0000" minlength="7" maxlength="18" required>
+                        </div>
+                        <small class="field-hint">Choose your country code, then enter your number.</small>
+                    </div>
+                    <div class="form-field">
+                        <label for="street-address">Street address <span>*</span></label>
+                        <input id="street-address" name="street_address" type="text" autocomplete="street-address" placeholder="Street and number" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="city">City / town <span>*</span></label>
+                        <input id="city" name="city" type="text" autocomplete="address-level2" placeholder="Your city or town" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="project-type">Select a project <span>*</span></label>
+                        <select id="project-type" name="project_type" required>
+                            <option value="" disabled selected>Choose a project type</option>
+                            <option>Kitchen</option>
+                            <option>Bar or entertainment area</option>
+                            <option>Study room or home office</option>
+                            <option>Scullery or laundry</option>
+                            <option>Bedroom wardrobes</option>
+                            <option>Bathroom cabinetry</option>
+                            <option>Living room or media wall</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div class="form-field other-project-field" id="other-project-field" hidden>
+                        <label for="other-project">Tell us about your project <span>*</span></label>
+                        <input id="other-project" name="other_project" type="text" placeholder="What would you like us to design?">
+                    </div>
+                    <div class="form-field form-field-wide">
+                        <label for="budget">Estimated budget <span>*</span></label>
+                        <select id="budget" name="budget" required>
+                            <option value="" disabled selected>Select a budget range</option>
+                            <option>Under R50,000</option>
+                            <option>R50,000 - R100,000</option>
+                            <option>R100,000 - R250,000</option>
+                            <option>R250,000 - R500,000</option>
+                            <option>R500,000 - R1,000,000</option>
+                            <option>Over R1,000,000</option>
+                            <option>I'd like some guidance</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="quote-submit" type="submit">Submit quotation request</button>
+                <p class="quote-form-status" id="quote-form-status" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+    </main>
+</body>
+</html>
