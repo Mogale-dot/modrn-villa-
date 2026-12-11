@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f7f5f0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="Private Modern Villa owner dashboard.">
+    <title>Owner Dashboard | Modern Villa</title>
+    <link rel="stylesheet" href="css/pages.css">
+    <script src="js/forms.js" defer></script>
+</head>
+<body class="dashboard-body">
+    <header class="dashboard-topbar">
+        <a class="dashboard-brand" href="index.html"><span>Modern Villa</span><small>OWNER PORTAL</small></a>
+        <a class="dashboard-site-link" href="index.html">View website</a>
+    </header>
+
+    <main class="dashboard-main">
+        <section class="dashboard-login" id="dashboard-login" aria-labelledby="dashboard-login-title">
+            <p class="dashboard-eyebrow">PRIVATE ACCESS</p>
+            <h1 id="dashboard-login-title">Welcome.</h1>
+            <p class="dashboard-login-intro">Sign in to review customer enquiries and quotation requests.</p>
+            <form id="dashboard-login-form" class="dashboard-login-form">
+                <div class="dashboard-field">
+                    <label for="dashboard-email">Email address</label>
+                    <input id="dashboard-email" name="email" type="email" autocomplete="username" placeholder="owner@example.com" required>
+                </div>
+                <div class="dashboard-field">
+                    <label for="dashboard-password">Password</label>
+                    <input id="dashboard-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+                </div>
+                <button class="dashboard-primary-button" type="submit">Sign in</button>
+                <p class="dashboard-login-status" id="dashboard-login-status" role="status" aria-live="polite"></p>
+            </form>
+            <div class="dashboard-preview-note">
+                <strong>Dashboard design preview</strong>
+                <p>Preview the layout with fictional sample enquiries. Sign-in is not connected yet.</p>
+                <button class="dashboard-preview-button" id="dashboard-preview-button" type="button">Preview with sample data</button>
+            </div>
+        </section>
+
+        <section class="dashboard-preview" id="dashboard-preview" aria-labelledby="dashboard-title" hidden>
+            <div class="dashboard-demo-banner"><strong>DEMO PREVIEW</strong><span>These sample enquiries are fictional. Supabase sign-in and live records are not connected.</span><button id="dashboard-back-button" type="button">Back to sign-in</button></div>
+            <div class="dashboard-heading">
+                <div><p class="dashboard-eyebrow">MODERN VILLA · OWNER PORTAL</p><h1 id="dashboard-title" tabindex="-1">Enquiries</h1><p>Keep track of new project conversations and quotation requests.</p></div>
+                <button class="dashboard-primary-button dashboard-add-button" type="button" disabled>New enquiry</button>
+            </div>
+            <div class="dashboard-stats" aria-label="Sample enquiry summary">
+                <article><span>Total enquiries</span><strong>12</strong><small>All time</small></article>
+                <article><span>Needs a reply</span><strong>4</strong><small>Sample records</small></article>
+                <article><span>Quotes requested</span><strong>7</strong><small>All time</small></article>
+                <article><span>Interested in 3D</span><strong>5</strong><small>All time</small></article>
+            </div>
+            <section class="dashboard-table-card" aria-labelledby="dashboard-table-title">
+                <div class="dashboard-table-heading"><div><h2 id="dashboard-table-title">Recent enquiries</h2><p>Review customer requests and follow up with them.</p></div><label class="dashboard-filter-label" for="dashboard-filter">Show <select id="dashboard-filter" disabled><option>All enquiries</option></select></label></div>
+                <div class="dashboard-table-scroll">
+                    <table class="dashboard-table">
+                        <thead><tr><th scope="col">Customer</th><th scope="col">Project</th><th scope="col">Received</th><th scope="col">Status</th><th scope="col">3D design</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Jamie Example</strong><small>jamie@example.test</small></td><td>Kitchen design</td><td>Today, 09:42</td><td><span class="dashboard-status status-new">New</span></td><td>Yes</td></tr>
+                            <tr><td><strong>Alex Sample</strong><small>alex@example.test</small></td><td>Media wall</td><td>Yesterday</td><td><span class="dashboard-status status-contacted">Contacted</span></td><td>Ask me</td></tr>
+                            <tr><td><strong>Taylor Demo</strong><small>taylor@example.test</small></td><td>Quote request</td><td>10 Dec 2026</td><td><span class="dashboard-status status-quoted">Quoted</span></td><td>No</td></tr>
+                            <tr><td><strong>Morgan Preview</strong><small>morgan@example.test</small></td><td>Interior finishes</td><td>09 Dec 2026</td><td><span class="dashboard-status status-new">New</span></td><td>Yes</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <p class="dashboard-demo-footnote">Sample layout only. Real customer information will only appear after secure authentication and database access are configured.</p>
+        </section>
+    </main>
+    <footer class="site-credit"><p>Website designed by [Company Name]</p></footer>
+</body>
+</html>

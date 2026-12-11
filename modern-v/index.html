@@ -7,6 +7,7 @@
     <meta name="description" content="Explore Modern Villa kitchens, cooking appliances and considered living spaces designed around you.">
     <title>Modern Villa | Luxury Kitchens</title>
     <link rel="stylesheet" href="css/pages.css">
+    <link rel="stylesheet" href="css/components.css">
     <script src="js/main.js" defer></script>
 </head>
 <body>
@@ -32,12 +33,11 @@
                 <span></span><span></span><span></span>
             </button>
             <a class="brand" href="index.html" aria-label="Modern Villa home">
-                <span class="brand-title">Modern Villa</span>
-                <span class="brand-subtitle">Luxury Living</span>
+                <img src="assets/images/white2.jpeg" alt="Modern Villa Luxury Living">
             </a>
             <div class="nav-links" id="primary-navigation">
                 <a class="nav-link is-current" href="index.html" aria-current="page">Home</a>
-                <a class="nav-link" href="product.html">Kitchens</a>
+                <a class="nav-link" href="kitchen.html">Kitchens</a>
                 <a class="nav-link" href="ourWork.html">Our work</a>
                 <a class="nav-link" href="inspiration.html">Inspiration</a>
                 <a class="nav-link" href="about.html">About</a>
@@ -50,15 +50,14 @@
     <main>
         <section class="hero" aria-labelledby="hero-title">
             <div class="hero-content">
-                <p class="hero-eyebrow">MODERN VILLA &#183; LUXURY LIVING</p>
-                <h1 id="hero-title">A kitchen designed<br>around your life.</h1>
-                <p class="hero-copy">Thoughtful spaces, considered details and pieces that make home feel even more like yours.</p>
-                <form class="hero-search" action="product.html" method="get" role="search">
-                    <label class="visually-hidden" for="site-search">Search kitchens and home pieces</label>
-                    <span class="search-icon" aria-hidden="true">&#8981;</span>
-                    <input id="site-search" name="q" type="search" placeholder="Search kitchens, appliances and more">
-                    <button type="submit">Search</button>
-                </form>
+                <p class="hero-eyebrow">INTERIOR DESIGN &#183; PREMIUM FINISHES &#183; 3D VISUALISATION</p>
+                <h1 id="hero-title">Thoughtfully designed spaces.<br>Made for living.</h1>
+                <p class="hero-copy">From kitchens to the details that bring a home together, we design and install spaces around the way you live.</p>
+                <div class="hero-actions">
+                    <a class="hero-button hero-button-primary" href="ourWork.html">Explore our kitchens</a>
+                    <a class="hero-button hero-button-secondary" href="qoute.html">Request a design consultation</a>
+                </div>
+                <a class="hero-3d-note" href="#home-3d-title">Preview your space in 3D before installation <span aria-hidden="true">&#8599;</span></a>
             </div>
         </section>
 
@@ -71,15 +70,10 @@
                 <p>Explore ideas for the rooms where life happens.</p>
             </div>
             <div class="category-grid">
-                <a class="category-card" href="product.html">
+                <a class="category-card" href="kitchen.html">
                     <img src="assets/images/kitchen2.jpeg" alt="Modern kitchen with pale cabinetry and illuminated display shelving" loading="lazy">
                     <span class="category-shade"></span>
                     <span class="category-card-copy"><small>THE HEART OF HOME</small><strong>Kitchens</strong><span>Explore kitchens <b aria-hidden="true">&#8599;</b></span></span>
-                </a>
-                <a class="category-card" href="ourWork.html">
-                    <img src="assets/images/TvStand.jpeg" alt="Floating living room media unit with soft accent lighting" loading="lazy">
-                    <span class="category-shade"></span>
-                    <span class="category-card-copy"><small>THE DETAILS THAT MAKE IT HOME</small><strong>Living spaces</strong><span>Explore our work <b aria-hidden="true">&#8599;</b></span></span>
                 </a>
             </div>
         </section>
@@ -93,6 +87,20 @@
                 <h2 id="feature-title">Beautifully considered.<br>Ready for real life.</h2>
                 <p>From the first sketch to the finishing touches, discover spaces that balance a calm, modern look with the details you use every day.</p>
                 <a class="home-text-link" href="ourWork.html">See our work <span aria-hidden="true">&#8599;</span></a>
+            </div>
+        </section>
+
+        <section class="home-3d-feature" aria-labelledby="home-3d-title">
+            <div class="home-3d-copy">
+                <p class="home-kicker">DESIGN WITH CONFIDENCE</p>
+                <h2 id="home-3d-title">See your space before it becomes reality.</h2>
+                <p>Our 3D design technology helps you visualise your layout, finishes and details before installation begins, so you can make decisions with confidence.</p>
+                <a class="home-3d-link" href="qoute.html">Ask about 3D design <span aria-hidden="true">&#8599;</span></a>
+            </div>
+            <div class="home-3d-steps" aria-label="Our 3D design process">
+                <article><span>01</span><div><h3>Plan your space</h3><p>We learn how you want your room to look and work.</p></div></article>
+                <article><span>02</span><div><h3>Visualise the design</h3><p>Explore your proposed space in 3D before installation.</p></div></article>
+                <article><span>03</span><div><h3>Bring it to life</h3><p>Move forward with a clear vision for your finished space.</p></div></article>
             </div>
         </section>
 
@@ -139,5 +147,6 @@
             <a class="home-quote-button" href="qoute.html">Get a quote</a>
         </section>
     </main>
+    <footer class="site-credit"><p>Website designed by [Company Name]</p></footer>
 </body>
 </html>
