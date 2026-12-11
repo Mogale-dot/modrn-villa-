@@ -8,7 +8,8 @@
     <meta name="description" content="Private Modern Villa owner dashboard.">
     <title>Owner Dashboard | Modern Villa</title>
     <link rel="stylesheet" href="css/pages.css">
-    <script src="js/forms.js" defer></script>
+    <script src="js/dashboard-auth.js" defer></script>
+    <script src="js/dashboard.js" defer></script>
 </head>
 <body class="dashboard-body">
     <header class="dashboard-topbar">
@@ -33,41 +34,71 @@
                 <button class="dashboard-primary-button" type="submit">Sign in</button>
                 <p class="dashboard-login-status" id="dashboard-login-status" role="status" aria-live="polite"></p>
             </form>
-            <div class="dashboard-preview-note">
-                <strong>Dashboard design preview</strong>
-                <p>Preview the layout with fictional sample enquiries. Sign-in is not connected yet.</p>
-                <button class="dashboard-preview-button" id="dashboard-preview-button" type="button">Preview with sample data</button>
-            </div>
         </section>
 
         <section class="dashboard-preview" id="dashboard-preview" aria-labelledby="dashboard-title" hidden>
-            <div class="dashboard-demo-banner"><strong>DEMO PREVIEW</strong><span>These sample enquiries are fictional. Supabase sign-in and live records are not connected.</span><button id="dashboard-back-button" type="button">Back to sign-in</button></div>
+            <div class="dashboard-demo-banner"><strong>OWNER DASHBOARD</strong><span>Enquiry records are available to authorized accounts only.</span><button id="dashboard-back-button" type="button">Sign out</button></div>
             <div class="dashboard-heading">
-                <div><p class="dashboard-eyebrow">MODERN VILLA · OWNER PORTAL</p><h1 id="dashboard-title" tabindex="-1">Enquiries</h1><p>Keep track of new project conversations and quotation requests.</p></div>
-                <button class="dashboard-primary-button dashboard-add-button" type="button" disabled>New enquiry</button>
+                <div><p class="dashboard-eyebrow">MODERN VILLA · OWNER PORTAL</p><h1 id="dashboard-title" tabindex="-1">Enquiries</h1><p>Search and manage customer requests.</p></div>
+                <button class="dashboard-primary-button dashboard-add-button" id="dashboard-add-button" type="button">New enquiry</button>
             </div>
-            <div class="dashboard-stats" aria-label="Sample enquiry summary">
-                <article><span>Total enquiries</span><strong>12</strong><small>All time</small></article>
-                <article><span>Needs a reply</span><strong>4</strong><small>Sample records</small></article>
-                <article><span>Quotes requested</span><strong>7</strong><small>All time</small></article>
-                <article><span>Interested in 3D</span><strong>5</strong><small>All time</small></article>
+            <div class="dashboard-stats" aria-label="Enquiry summary">
+                <article><span>Total enquiries</span><strong id="stat-total">—</strong><small>All time</small></article>
+                <article><span>Needs a reply</span><strong id="stat-new">—</strong><small>New enquiries</small></article>
+                <article><span>Quotes requested</span><strong id="stat-quotes">—</strong><small>All time</small></article>
+                <article><span>Interested in 3D</span><strong id="stat-3d">—</strong><small>All time</small></article>
             </div>
             <section class="dashboard-table-card" aria-labelledby="dashboard-table-title">
-                <div class="dashboard-table-heading"><div><h2 id="dashboard-table-title">Recent enquiries</h2><p>Review customer requests and follow up with them.</p></div><label class="dashboard-filter-label" for="dashboard-filter">Show <select id="dashboard-filter" disabled><option>All enquiries</option></select></label></div>
+                <div class="dashboard-table-heading">
+                    <div><h2 id="dashboard-table-title">Enquiry records</h2><p>Search, filter and manage customer requests.</p></div>
+                    <button class="dashboard-secondary-button" id="dashboard-refresh-button" type="button">Refresh</button>
+                </div>
+                <div class="dashboard-toolbar">
+                    <label class="dashboard-search-label" for="enquiry-search">Search
+                        <input id="enquiry-search" type="search" placeholder="Name, email, phone or project">
+                    </label>
+                    <label class="dashboard-filter-label" for="enquiry-status-filter">Status
+                        <select id="enquiry-status-filter"><option value="">All statuses</option><option value="new">New</option><option value="contacted">Contacted</option><option value="quoted">Quoted</option><option value="closed">Closed</option></select>
+                    </label>
+                    <label class="dashboard-filter-label" for="enquiry-type-filter">Type
+                        <select id="enquiry-type-filter"><option value="">All types</option><option value="contact">Contact</option><option value="quote">Quote</option></select>
+                    </label>
+                </div>
+                <p class="dashboard-data-status" id="dashboard-data-status" role="status" aria-live="polite">Sign in to load enquiries.</p>
                 <div class="dashboard-table-scroll">
                     <table class="dashboard-table">
-                        <thead><tr><th scope="col">Customer</th><th scope="col">Project</th><th scope="col">Received</th><th scope="col">Status</th><th scope="col">3D design</th></tr></thead>
-                        <tbody>
-                            <tr><td><strong>Jamie Example</strong><small>jamie@example.test</small></td><td>Kitchen design</td><td>Today, 09:42</td><td><span class="dashboard-status status-new">New</span></td><td>Yes</td></tr>
-                            <tr><td><strong>Alex Sample</strong><small>alex@example.test</small></td><td>Media wall</td><td>Yesterday</td><td><span class="dashboard-status status-contacted">Contacted</span></td><td>Ask me</td></tr>
-                            <tr><td><strong>Taylor Demo</strong><small>taylor@example.test</small></td><td>Quote request</td><td>10 Dec 2026</td><td><span class="dashboard-status status-quoted">Quoted</span></td><td>No</td></tr>
-                            <tr><td><strong>Morgan Preview</strong><small>morgan@example.test</small></td><td>Interior finishes</td><td>09 Dec 2026</td><td><span class="dashboard-status status-new">New</span></td><td>Yes</td></tr>
-                        </tbody>
+                        <thead><tr><th scope="col">Customer</th><th scope="col">Contact number</th><th scope="col">Type</th><th scope="col">Project</th><th scope="col">Received</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+                        <tbody id="dashboard-enquiries-body"></tbody>
                     </table>
                 </div>
+                <div class="dashboard-pagination"><span id="dashboard-page-status">Page 1</span><div><button class="dashboard-secondary-button" id="dashboard-prev-page" type="button" disabled>Previous</button><button class="dashboard-secondary-button" id="dashboard-next-page" type="button" disabled>Next</button></div></div>
             </section>
-            <p class="dashboard-demo-footnote">Sample layout only. Real customer information will only appear after secure authentication and database access are configured.</p>
         </section>
+
+        <dialog class="dashboard-dialog" id="enquiry-dialog" aria-labelledby="enquiry-dialog-title">
+            <form id="enquiry-form" class="dashboard-enquiry-form">
+                <div class="dashboard-dialog-heading"><div><p class="dashboard-eyebrow">ENQUIRY RECORD</p><h2 id="enquiry-dialog-title">New enquiry</h2></div><button class="dashboard-dialog-close" id="enquiry-dialog-close" type="button" aria-label="Close form">×</button></div>
+                <input id="enquiry-id" name="id" type="hidden">
+                <div class="dashboard-form-grid">
+                    <label>Type<select name="type" required><option value="contact">Contact</option><option value="quote">Quote</option></select></label>
+                    <label>Status<select name="status" required><option value="new">New</option><option value="contacted">Contacted</option><option value="quoted">Quoted</option><option value="closed">Closed</option></select></label>
+                    <label>Customer name<input name="customer_name" maxlength="150" required></label>
+                    <label>Email<input name="email" type="email" maxlength="255" required></label>
+                    <label>Phone<input name="phone" maxlength="30"></label>
+                    <label>Preferred contact<select name="preferred_contact"><option value="">No preference</option><option value="WhatsApp">WhatsApp</option><option value="phone">Phone</option><option value="email">Email</option></select></label>
+                    <label>Project type<input name="project_type" maxlength="100"></label>
+                    <label>City<input name="city" maxlength="100"></label>
+                    <label class="dashboard-form-wide">Street address<input name="street_address"></label>
+                    <label>Budget<input name="budget" maxlength="100"></label>
+                    <label>3D visualisation<select name="visualise_3d"><option value="">Not specified</option><option value="yes">Yes</option><option value="more_information">More information</option><option value="no">No</option></select></label>
+                    <label class="dashboard-form-wide">Other project details<textarea name="other_project_details" rows="2"></textarea></label>
+                    <label class="dashboard-form-wide">Message<textarea name="message" rows="3"></textarea></label>
+                    <label class="dashboard-form-wide">Internal notes<textarea name="internal_notes" rows="3"></textarea></label>
+                </div>
+                <p class="dashboard-form-status" id="enquiry-form-status" role="status" aria-live="polite"></p>
+                <div class="dashboard-dialog-actions"><button class="dashboard-secondary-button" id="enquiry-cancel-button" type="button">Cancel</button><button class="dashboard-primary-button" id="enquiry-save-button" type="submit">Save enquiry</button></div>
+            </form>
+        </dialog>
     </main>
     <footer class="site-credit"><nav class="site-legal-links" aria-label="Legal information"><a href="privacy.html">Privacy Notice</a><a href="terms.html">Terms &amp; Conditions</a></nav><p>Website designed by [Company Name]</p></footer>
 </body>

@@ -28,46 +28,61 @@ if (phoneInput) {
 }
 
 if (quoteForm && quoteStatus) {
-    quoteForm.addEventListener('submit', (event) => {
+    quoteForm.addEventListener('submit', async (event) => {
         event.preventDefault();
-        quoteStatus.textContent = 'Your details are complete, but this form is not connected to a submission service yet.';
+        const submitButton = quoteForm.querySelector('[type="submit"]');
+        const data = Object.fromEntries(new FormData(quoteForm).entries());
+        data.other_project = data.other_project?.trim() || null;
+        submitButton.disabled = true;
+        quoteStatus.textContent = 'Sending your quote request…';
+
+        try {
+            const response = await fetch('http://127.0.0.1:8000/api/quote', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            if (!response.ok) throw new Error('The quote request could not be saved. Please check your details and try again.');
+            quoteForm.reset();
+            if (projectType && otherProjectField && otherProjectInput) {
+                otherProjectField.hidden = true;
+                otherProjectInput.required = false;
+            }
+            quoteStatus.textContent = 'Thank you. Your quote request has been sent and our team will be in touch.';
+        } catch (error) {
+            quoteStatus.textContent = error instanceof TypeError
+                ? 'Could not reach the server. Please make sure the backend is running and try again.'
+                : error.message;
+        } finally {
+            submitButton.disabled = false;
+        }
     });
 }
 
 if (contactForm && contactStatus) {
-    contactForm.addEventListener('submit', (event) => {
+    contactForm.addEventListener('submit', async (event) => {
         event.preventDefault();
-        contactStatus.textContent = 'Thanks for reaching out. This demo form is not connected to an email service yet; please contact us by WhatsApp or phone.';
+        const submitButton = contactForm.querySelector('[type="submit"]');
+        const data = Object.fromEntries(new FormData(contactForm).entries());
+        submitButton.disabled = true;
+        contactStatus.textContent = 'Sending your enquiry…';
+
+        try {
+            const response = await fetch('http://127.0.0.1:8000/api/contact', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            if (!response.ok) throw new Error('Your enquiry could not be saved. Please check your details and try again.');
+            contactForm.reset();
+            contactStatus.textContent = 'Thanks for reaching out. Our team will be in touch.';
+        } catch (error) {
+            contactStatus.textContent = error instanceof TypeError
+                ? 'Could not reach the server. Please make sure the backend is running and try again.'
+                : error.message;
+        } finally {
+            submitButton.disabled = false;
+        }
     });
 }
 
-// Prototype only: real sign-in must be wired to Supabase Auth before using real records.
-const dashboardLoginForm = document.querySelector('#dashboard-login-form');
-const dashboardLoginStatus = document.querySelector('#dashboard-login-status');
-const dashboardLoginPanel = document.querySelector('#dashboard-login');
-const dashboardPreview = document.querySelector('#dashboard-preview');
-const dashboardPreviewButton = document.querySelector('#dashboard-preview-button');
-const dashboardBackButton = document.querySelector('#dashboard-back-button');
-
-if (dashboardLoginForm && dashboardLoginStatus) {
-    dashboardLoginForm.addEventListener('submit', (event) => {
-        event.preventDefault();
-        dashboardLoginStatus.textContent = 'Supabase sign-in is not configured yet. The dashboard remains locked.';
-    });
-}
-
-if (dashboardPreviewButton && dashboardLoginPanel && dashboardPreview) {
-    dashboardPreviewButton.addEventListener('click', () => {
-        dashboardLoginPanel.hidden = true;
-        dashboardPreview.hidden = false;
-        dashboardPreview.querySelector('h1')?.focus();
-    });
-}
-
-if (dashboardBackButton && dashboardLoginPanel && dashboardPreview) {
-    dashboardBackButton.addEventListener('click', () => {
-        dashboardPreview.hidden = true;
-        dashboardLoginPanel.hidden = false;
-        dashboardPreviewButton?.focus();
-    });
-}
