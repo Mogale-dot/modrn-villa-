@@ -1,68 +1,91 @@
-const dashboardLoginForm = document.querySelector('#dashboard-login-form');
-const dashboardLoginStatus = document.querySelector('#dashboard-login-status');
-const dashboardLoginPanel = document.querySelector('#dashboard-login');
-const dashboardPreview = document.querySelector('#dashboard-preview');
-const dashboardBackButton = document.querySelector('#dashboard-back-button');
-const dashboardSessionKey = 'modernVillaDashboardAccessToken';
+const dashboardTokenKey = 'modernVillaDashboardAccessToken';
+const dashboardRefreshTokenKey = 'modernVillaDashboardRefreshToken';
+const dashboardExpiryKey = 'modernVillaDashboardTokenExpiry';
+const dashboardLoginUrl = 'dashboard-login.html';
+const dashboardAuthApi = 'http://127.0.0.1:8000/api/dashboard';
 let dashboardExpiryTimer;
 
-// Require a fresh sign-in each time the dashboard page is opened.
-sessionStorage.removeItem(dashboardSessionKey);
+function clearDashboardSession() {
+    sessionStorage.removeItem(dashboardTokenKey);
+    sessionStorage.removeItem(dashboardRefreshTokenKey);
+    sessionStorage.removeItem(dashboardExpiryKey);
+}
 
 function signOutDashboard() {
     window.clearTimeout(dashboardExpiryTimer);
-    sessionStorage.removeItem(dashboardSessionKey);
-    if (dashboardPreview && dashboardLoginPanel) {
-        dashboardPreview.hidden = true;
-        dashboardLoginPanel.hidden = false;
-        dashboardLoginForm?.reset();
-        dashboardLoginStatus.textContent = 'You have been signed out.';
-        dashboardLoginForm?.querySelector('input')?.focus();
-    }
+    clearDashboardSession();
     window.dispatchEvent(new Event('dashboard-signed-out'));
+    window.location.replace(dashboardLoginUrl);
 }
 
 window.signOutDashboard = signOutDashboard;
 
-if (dashboardLoginForm && dashboardLoginStatus && dashboardLoginPanel && dashboardPreview) {
-    dashboardLoginForm.addEventListener('submit', async (event) => {
-        event.preventDefault();
-        const submitButton = dashboardLoginForm.querySelector('[type="submit"]');
-        const formData = new FormData(dashboardLoginForm);
-        submitButton.disabled = true;
-        dashboardLoginStatus.textContent = 'Checking your account…';
-
-        try {
-            const response = await fetch('http://127.0.0.1:8000/api/dashboard/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    email: formData.get('email'),
-                    password: formData.get('password')
-                })
-            });
-            const result = await response.json().catch(() => ({}));
-            if (!response.ok) {
-                throw new Error(result.detail || 'Sign-in failed. Check your email and password.');
-            }
-
-            sessionStorage.setItem(dashboardSessionKey, result.access_token);
-            window.clearTimeout(dashboardExpiryTimer);
-            dashboardLoginPanel.hidden = true;
-            dashboardPreview.hidden = false;
-            dashboardLoginStatus.textContent = '';
-            dashboardPreview.querySelector('h1')?.focus();
-            window.dispatchEvent(new Event('dashboard-authenticated'));
-
-            dashboardExpiryTimer = window.setTimeout(signOutDashboard, Math.max(1, result.expires_in) * 1000);
-        } catch (error) {
-            dashboardLoginStatus.textContent = error instanceof TypeError
-                ? 'Could not reach the server. Make sure the backend is running, then try again.'
-                : error.message;
-        } finally {
-            submitButton.disabled = false;
-        }
-    });
+function scheduleDashboardRefresh() {
+    window.clearTimeout(dashboardExpiryTimer);
+    const expiresAt = Number(sessionStorage.getItem(dashboardExpiryKey));
+    const refreshDelay = Math.max(0, expiresAt - Date.now() - 60_000);
+    dashboardExpiryTimer = window.setTimeout(refreshDashboardSession, refreshDelay);
 }
 
-dashboardBackButton?.addEventListener('click', signOutDashboard);
+async function refreshDashboardSession() {
+    const refreshToken = sessionStorage.getItem(dashboardRefreshTokenKey);
+    if (!refreshToken) {
+        signOutDashboard();
+        return;
+    }
+
+    try {
+        const response = await fetch(`${dashboardAuthApi}/refresh`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refresh_token: refreshToken })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (response.status === 401) {
+            signOutDashboard();
+            return;
+        }
+        if (!response.ok) throw new Error(result.detail || 'Could not refresh your session');
+
+        // Supabase rotates refresh tokens, so save the new pair together.
+        sessionStorage.setItem(dashboardTokenKey, result.access_token);
+        sessionStorage.setItem(dashboardRefreshTokenKey, result.refresh_token);
+        sessionStorage.setItem(dashboardExpiryKey, String(Date.now() + Number(result.expires_in) * 1000));
+        scheduleDashboardRefresh();
+    } catch (error) {
+        const expiresAt = Number(sessionStorage.getItem(dashboardExpiryKey));
+        if (Date.now() >= expiresAt) {
+            signOutDashboard();
+            return;
+        }
+        // Retry transient network/service errors while the current token remains valid.
+        dashboardExpiryTimer = window.setTimeout(refreshDashboardSession, Math.min(10_000, expiresAt - Date.now()));
+    }
+}
+
+const dashboardMain = document.querySelector('#dashboard-main');
+const signOutButton = document.querySelector('#dashboard-back-button');
+
+async function initializeDashboardSession() {
+    const accessToken = sessionStorage.getItem(dashboardTokenKey);
+    const refreshToken = sessionStorage.getItem(dashboardRefreshTokenKey);
+    const expiresAt = Number(sessionStorage.getItem(dashboardExpiryKey));
+
+    if (!refreshToken) {
+        signOutDashboard();
+        return;
+    }
+
+    const refreshAttempted = !accessToken || !expiresAt || expiresAt <= Date.now() + 30_000;
+    if (refreshAttempted) {
+        await refreshDashboardSession();
+    }
+
+    if (sessionStorage.getItem(dashboardTokenKey) && Number(sessionStorage.getItem(dashboardExpiryKey)) > Date.now()) {
+        if (dashboardMain) dashboardMain.hidden = false;
+        if (!refreshAttempted) scheduleDashboardRefresh();
+    }
+}
+
+signOutButton?.addEventListener('click', signOutDashboard);
+initializeDashboardSession();

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f7f5f0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="Sign in to the Modern Villa owner dashboard.">
+    <title>Sign In | Modern Villa</title>
+    <link rel="stylesheet" href="css/pages.css">
+    <script src="js/dashboard-login.js" defer></script>
+</head>
+<body class="dashboard-body">
+    <header class="dashboard-topbar">
+        <a class="dashboard-brand" href="index.html"><span>Modern Villa</span><small>OWNER PORTAL</small></a>
+        <a class="dashboard-site-link" href="index.html">View website</a>
+    </header>
+    <main class="dashboard-main">
+        <section class="dashboard-login" aria-labelledby="dashboard-login-title">
+            <p class="dashboard-eyebrow">PRIVATE ACCESS</p>
+            <h1 id="dashboard-login-title">Welcome.</h1>
+            <p class="dashboard-login-intro">Sign in to review customer enquiries and quotation requests.</p>
+            <form id="dashboard-login-form" class="dashboard-login-form">
+                <div class="dashboard-field">
+                    <label for="dashboard-email">Email address</label>
+                    <input id="dashboard-email" name="email" type="email" autocomplete="username" placeholder="owner@example.com" required>
+                </div>
+                <div class="dashboard-field">
+                    <label for="dashboard-password">Password</label>
+                    <input id="dashboard-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+                </div>
+                <a class="dashboard-forgot-link" href="dashboard-reset.html">Forgot password?</a>
+                <button class="dashboard-primary-button" type="submit">Sign in</button>
+                <p class="dashboard-login-status" id="dashboard-login-status" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+    </main>
+    <footer class="site-credit"><nav class="site-legal-links" aria-label="Legal information"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a></nav></footer>
+</body>
+</html>

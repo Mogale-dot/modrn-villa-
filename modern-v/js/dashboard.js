@@ -202,11 +202,6 @@ async function deleteEnquiry(enquiry) {
     }
 }
 
-window.addEventListener('dashboard-authenticated', () => {
-    currentPage = 1;
-    loadEnquiries();
-});
-
 window.addEventListener('dashboard-signed-out', () => {
     enquiryBody.replaceChildren();
     dataStatus.textContent = 'Sign in to load enquiries.';
@@ -233,3 +228,5 @@ typeFilter.addEventListener('change', () => { currentPage = 1; loadEnquiries(); 
 enquiryForm.addEventListener('submit', saveEnquiry);
 document.querySelector('#enquiry-cancel-button').addEventListener('click', () => enquiryDialog.close());
 document.querySelector('#enquiry-dialog-close').addEventListener('click', () => enquiryDialog.close());
+
+if (sessionStorage.getItem(DASHBOARD_TOKEN_KEY)) loadEnquiries();
