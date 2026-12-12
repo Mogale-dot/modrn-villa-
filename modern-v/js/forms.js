@@ -7,6 +7,9 @@ const phoneInput = document.querySelector('#phone');
 const quoteStatus = document.querySelector('#quote-form-status');
 const contactForm = document.querySelector('#contact-form');
 const contactStatus = document.querySelector('#contact-form-status');
+const API_ROOT = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+    ? `${window.location.protocol}//${window.location.hostname}:8000/api`
+    : '/api';
 
 if (projectType && otherProjectField && otherProjectInput) {
     const updateOtherProject = () => {
@@ -37,7 +40,7 @@ if (quoteForm && quoteStatus) {
         quoteStatus.textContent = 'Sending your quote request…';
 
         try {
-            const response = await fetch('http://127.0.0.1:8000/api/quote', {
+            const response = await fetch(`${API_ROOT}/quote`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data)
@@ -68,7 +71,7 @@ if (contactForm && contactStatus) {
         contactStatus.textContent = 'Sending your enquiry…';
 
         try {
-            const response = await fetch('http://127.0.0.1:8000/api/contact', {
+            const response = await fetch(`${API_ROOT}/contact`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data)

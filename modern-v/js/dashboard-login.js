@@ -1,23 +1,41 @@
 const loginForm = document.querySelector('#dashboard-login-form');
 const loginStatus = document.querySelector('#dashboard-login-status');
-const sessionTokenKey = 'modernVillaDashboardAccessToken';
-const sessionRefreshTokenKey = 'modernVillaDashboardRefreshToken';
-const sessionExpiryKey = 'modernVillaDashboardTokenExpiry';
-const API_ROOT = 'http://127.0.0.1:8000/api';
+const API_ROOT = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+    ? `${window.location.protocol}//${window.location.hostname}:8000/api`
+    : '/api';
+let loginCooldownUntil = 0;
+let loginCooldownTimer;
 
-function hasActiveDashboardSession() {
-    const token = sessionStorage.getItem(sessionTokenKey);
-    const refreshToken = sessionStorage.getItem(sessionRefreshTokenKey);
-    return Boolean(token && refreshToken);
+function formatWaitTime(totalSeconds) {
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    if (!minutes) return `${seconds} second${seconds === 1 ? '' : 's'}`;
+    if (!seconds) return `${minutes} minute${minutes === 1 ? '' : 's'}`;
+    return `${minutes} minute${minutes === 1 ? '' : 's'} ${seconds} second${seconds === 1 ? '' : 's'}`;
 }
 
-if (hasActiveDashboardSession()) {
-    window.location.replace('dashboard.html');
-} else {
-    sessionStorage.removeItem(sessionTokenKey);
-    sessionStorage.removeItem(sessionRefreshTokenKey);
-    sessionStorage.removeItem(sessionExpiryKey);
+function startLoginCooldown(seconds, submitButton) {
+    loginCooldownUntil = Date.now() + seconds * 1000;
+    window.clearInterval(loginCooldownTimer);
+    const updateCountdown = () => {
+        const remaining = Math.max(0, Math.ceil((loginCooldownUntil - Date.now()) / 1000));
+        if (!remaining) {
+            window.clearInterval(loginCooldownTimer);
+            submitButton.disabled = false;
+            loginStatus.textContent = 'You can try signing in now.';
+            return;
+        }
+        submitButton.disabled = true;
+        loginStatus.textContent = `Too many login attempts. Try again in ${formatWaitTime(remaining)}.`;
+    };
+    updateCountdown();
+    loginCooldownTimer = window.setInterval(updateCountdown, 1000);
 }
+
+for (const key of ['modernVillaDashboardAccessToken', 'modernVillaDashboardRefreshToken', 'modernVillaDashboardTokenExpiry']) sessionStorage.removeItem(key);
+fetch(`${API_ROOT}/dashboard/session`, { credentials: 'include' })
+    .then((response) => { if (response.ok) window.location.replace('dashboard.html'); })
+    .catch(() => {});
 
 if (loginForm && loginStatus) {
     loginForm.addEventListener('submit', async (event) => {
@@ -30,22 +48,27 @@ if (loginForm && loginStatus) {
         try {
             const response = await fetch(`${API_ROOT}/dashboard/login`, {
                 method: 'POST',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: data.get('email'), password: data.get('password') })
             });
             const result = await response.json().catch(() => ({}));
+            if (response.status === 429) {
+                const retryAfter = Number(response.headers.get('Retry-After'));
+                if (Number.isFinite(retryAfter) && retryAfter > 0) {
+                    startLoginCooldown(retryAfter, submitButton);
+                    return;
+                }
+            }
             if (!response.ok) throw new Error(result.detail || 'Sign-in failed. Check your email and password.');
 
-            sessionStorage.setItem(sessionTokenKey, result.access_token);
-            sessionStorage.setItem(sessionRefreshTokenKey, result.refresh_token);
-            sessionStorage.setItem(sessionExpiryKey, String(Date.now() + Number(result.expires_in) * 1000));
             window.location.replace('dashboard.html');
         } catch (error) {
             loginStatus.textContent = error instanceof TypeError
                 ? 'Could not reach the server. Make sure the backend is running, then try again.'
                 : error.message;
         } finally {
-            submitButton.disabled = false;
+            if (Date.now() >= loginCooldownUntil) submitButton.disabled = false;
         }
     });
 }

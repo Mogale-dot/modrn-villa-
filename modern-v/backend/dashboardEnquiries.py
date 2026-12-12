@@ -7,9 +7,10 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import EmailStr, Field, field_validator
 
 from dashboardLogin import require_dashboard_admin
+from inputValidation import StrictInputModel
 from supabaseClient import get_supabase
 
 router = APIRouter(
@@ -23,23 +24,28 @@ EnquiryType = Literal["contact", "quote"]
 EnquiryStatus = Literal["new", "contacted", "quoted", "closed"]
 PreferredContact = Literal["WhatsApp", "phone", "email"]
 Visualise3D = Literal["yes", "more_information", "no"]
+LIST_COLUMNS = "id,type,status,customer_name,email,phone,project_type,created_at"
+ENQUIRY_COLUMNS = (
+    f"{LIST_COLUMNS},preferred_contact,message,street_address,city,budget,"
+    "visualise_3d,other_project_details,internal_notes"
+)
 
 
-class EnquiryCreate(BaseModel):
+class EnquiryCreate(StrictInputModel):
     type: EnquiryType
     status: EnquiryStatus = "new"
     customer_name: str = Field(min_length=1, max_length=150)
-    email: EmailStr
+    email: EmailStr = Field(max_length=254)
     phone: str | None = Field(default=None, max_length=30)
     preferred_contact: PreferredContact | None = None
     project_type: str | None = Field(default=None, max_length=100)
-    message: str | None = None
-    street_address: str | None = None
+    message: str | None = Field(default=None, max_length=3000)
+    street_address: str | None = Field(default=None, max_length=250)
     city: str | None = Field(default=None, max_length=100)
     budget: str | None = Field(default=None, max_length=100)
     visualise_3d: Visualise3D | None = None
-    other_project_details: str | None = None
-    internal_notes: str | None = None
+    other_project_details: str | None = Field(default=None, max_length=1000)
+    internal_notes: str | None = Field(default=None, max_length=3000)
 
     @field_validator("customer_name")
     @classmethod
@@ -49,22 +55,36 @@ class EnquiryCreate(BaseModel):
             raise ValueError("Customer name cannot be blank")
         return value
 
+    @field_validator(
+        "phone",
+        "project_type",
+        "message",
+        "street_address",
+        "city",
+        "budget",
+        "other_project_details",
+        "internal_notes",
+    )
+    @classmethod
+    def clean_optional_text(cls, value: str | None) -> str | None:
+        return value.strip() or None if value is not None else None
 
-class EnquiryUpdate(BaseModel):
+
+class EnquiryUpdate(StrictInputModel):
     type: EnquiryType | None = None
     status: EnquiryStatus | None = None
     customer_name: str | None = Field(default=None, min_length=1, max_length=150)
-    email: EmailStr | None = None
+    email: EmailStr | None = Field(default=None, max_length=254)
     phone: str | None = Field(default=None, max_length=30)
     preferred_contact: PreferredContact | None = None
     project_type: str | None = Field(default=None, max_length=100)
-    message: str | None = None
-    street_address: str | None = None
+    message: str | None = Field(default=None, max_length=3000)
+    street_address: str | None = Field(default=None, max_length=250)
     city: str | None = Field(default=None, max_length=100)
     budget: str | None = Field(default=None, max_length=100)
     visualise_3d: Visualise3D | None = None
-    other_project_details: str | None = None
-    internal_notes: str | None = None
+    other_project_details: str | None = Field(default=None, max_length=1000)
+    internal_notes: str | None = Field(default=None, max_length=3000)
 
     @field_validator("customer_name")
     @classmethod
@@ -75,6 +95,20 @@ class EnquiryUpdate(BaseModel):
         if not value:
             raise ValueError("Customer name cannot be blank")
         return value
+
+    @field_validator(
+        "phone",
+        "project_type",
+        "message",
+        "street_address",
+        "city",
+        "budget",
+        "other_project_details",
+        "internal_notes",
+    )
+    @classmethod
+    def clean_optional_text(cls, value: str | None) -> str | None:
+        return value.strip() or None if value is not None else None
 
 
 def db_call(operation, message: str):
@@ -107,7 +141,7 @@ def list_enquiries(
     page_size: Annotated[int, Query(ge=1, le=100)] = 20,
 ):
     def fetch():
-        query = get_supabase().table("enquiries").select("*", count="exact")
+        query = get_supabase().table("enquiries").select(LIST_COLUMNS, count="exact")
         if status:
             query = query.eq("status", status)
         if enquiry_type:
@@ -146,7 +180,14 @@ def list_enquiries(
 @router.get("/{enquiry_id}")
 def get_enquiry(enquiry_id: UUID):
     def fetch():
-        result = get_supabase().table("enquiries").select("*").eq("id", str(enquiry_id)).limit(1).execute()
+        result = (
+            get_supabase()
+            .table("enquiries")
+            .select(ENQUIRY_COLUMNS)
+            .eq("id", str(enquiry_id))
+            .limit(1)
+            .execute()
+        )
         if not result.data:
             raise HTTPException(status_code=404, detail="Enquiry not found")
         return result.data[0]
@@ -161,11 +202,9 @@ def create_enquiry(enquiry: EnquiryCreate):
             get_supabase()
             .table("enquiries")
             .insert(enquiry.model_dump(mode="json"))
-            .select("*")
-            .single()
             .execute()
         )
-        return result.data
+        return {"created": True}
 
     return db_call(insert, "Could not create enquiry")
 
@@ -186,12 +225,12 @@ def update_enquiry(enquiry_id: UUID, changes: EnquiryUpdate):
             .table("enquiries")
             .update(updates)
             .eq("id", str(enquiry_id))
-            .select("*")
+            .select("id")
             .execute()
         )
         if not result.data:
             raise HTTPException(status_code=404, detail="Enquiry not found")
-        return result.data[0]
+        return {"updated": True}
 
     return db_call(update, "Could not update enquiry")
 
@@ -209,6 +248,6 @@ def delete_enquiry(enquiry_id: UUID):
         )
         if not result.data:
             raise HTTPException(status_code=404, detail="Enquiry not found")
-        return {"deleted": True, "id": str(enquiry_id)}
+        return {"deleted": True}
 
     return db_call(delete, "Could not delete enquiry")

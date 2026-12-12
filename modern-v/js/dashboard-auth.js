@@ -1,91 +1,74 @@
-const dashboardTokenKey = 'modernVillaDashboardAccessToken';
-const dashboardRefreshTokenKey = 'modernVillaDashboardRefreshToken';
-const dashboardExpiryKey = 'modernVillaDashboardTokenExpiry';
-const dashboardLoginUrl = 'dashboard-login.html';
-const dashboardAuthApi = 'http://127.0.0.1:8000/api/dashboard';
+const dashboardApiRoot = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+    ? `${window.location.protocol}//${window.location.hostname}:8000/api`
+    : '/api';
+const dashboardAuthApi = `${dashboardApiRoot}/dashboard`;
 let dashboardExpiryTimer;
+let dashboardExpiresAt = 0;
 
-function clearDashboardSession() {
-    sessionStorage.removeItem(dashboardTokenKey);
-    sessionStorage.removeItem(dashboardRefreshTokenKey);
-    sessionStorage.removeItem(dashboardExpiryKey);
+function csrfToken() {
+    return document.cookie.split('; ').find((entry) => entry.startsWith('mv_csrf='))?.split('=').slice(1).join('=') || '';
 }
 
-function signOutDashboard() {
+function clearLegacyDashboardTokens() {
+    for (const key of ['modernVillaDashboardAccessToken', 'modernVillaDashboardRefreshToken', 'modernVillaDashboardTokenExpiry']) {
+        sessionStorage.removeItem(key);
+    }
+}
+
+async function signOutDashboard() {
     window.clearTimeout(dashboardExpiryTimer);
-    clearDashboardSession();
+    await fetch(`${dashboardAuthApi}/logout`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'X-CSRF-Token': csrfToken() }
+    }).catch(() => {});
     window.dispatchEvent(new Event('dashboard-signed-out'));
-    window.location.replace(dashboardLoginUrl);
+    window.location.replace('dashboard-login.html');
 }
 
 window.signOutDashboard = signOutDashboard;
 
-function scheduleDashboardRefresh() {
-    window.clearTimeout(dashboardExpiryTimer);
-    const expiresAt = Number(sessionStorage.getItem(dashboardExpiryKey));
-    const refreshDelay = Math.max(0, expiresAt - Date.now() - 60_000);
-    dashboardExpiryTimer = window.setTimeout(refreshDashboardSession, refreshDelay);
-}
-
 async function refreshDashboardSession() {
-    const refreshToken = sessionStorage.getItem(dashboardRefreshTokenKey);
-    if (!refreshToken) {
-        signOutDashboard();
-        return;
-    }
-
     try {
         const response = await fetch(`${dashboardAuthApi}/refresh`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ refresh_token: refreshToken })
+            credentials: 'include',
+            headers: { 'X-CSRF-Token': csrfToken() }
         });
         const result = await response.json().catch(() => ({}));
-        if (response.status === 401) {
-            signOutDashboard();
-            return;
-        }
         if (!response.ok) throw new Error(result.detail || 'Could not refresh your session');
-
-        // Supabase rotates refresh tokens, so save the new pair together.
-        sessionStorage.setItem(dashboardTokenKey, result.access_token);
-        sessionStorage.setItem(dashboardRefreshTokenKey, result.refresh_token);
-        sessionStorage.setItem(dashboardExpiryKey, String(Date.now() + Number(result.expires_in) * 1000));
-        scheduleDashboardRefresh();
+        dashboardExpiresAt = Date.now() + Number(result.expires_in) * 1000;
+        window.clearTimeout(dashboardExpiryTimer);
+        dashboardExpiryTimer = window.setTimeout(refreshDashboardSession, Math.max(0, dashboardExpiresAt - Date.now() - 60_000));
+        return true;
     } catch (error) {
-        const expiresAt = Number(sessionStorage.getItem(dashboardExpiryKey));
-        if (Date.now() >= expiresAt) {
-            signOutDashboard();
-            return;
+        if (error instanceof TypeError && Date.now() < dashboardExpiresAt) {
+            dashboardExpiryTimer = window.setTimeout(refreshDashboardSession, Math.min(10_000, dashboardExpiresAt - Date.now()));
+            return false;
         }
-        // Retry transient network/service errors while the current token remains valid.
-        dashboardExpiryTimer = window.setTimeout(refreshDashboardSession, Math.min(10_000, expiresAt - Date.now()));
+        signOutDashboard();
+        return false;
     }
 }
-
-const dashboardMain = document.querySelector('#dashboard-main');
-const signOutButton = document.querySelector('#dashboard-back-button');
 
 async function initializeDashboardSession() {
-    const accessToken = sessionStorage.getItem(dashboardTokenKey);
-    const refreshToken = sessionStorage.getItem(dashboardRefreshTokenKey);
-    const expiresAt = Number(sessionStorage.getItem(dashboardExpiryKey));
-
-    if (!refreshToken) {
-        signOutDashboard();
-        return;
-    }
-
-    const refreshAttempted = !accessToken || !expiresAt || expiresAt <= Date.now() + 30_000;
-    if (refreshAttempted) {
-        await refreshDashboardSession();
-    }
-
-    if (sessionStorage.getItem(dashboardTokenKey) && Number(sessionStorage.getItem(dashboardExpiryKey)) > Date.now()) {
+    clearLegacyDashboardTokens();
+    try {
+        let response = await fetch(`${dashboardAuthApi}/session`, { credentials: 'include' });
+        if (response.status === 401) {
+            if (!await refreshDashboardSession()) return;
+            response = await fetch(`${dashboardAuthApi}/session`, { credentials: 'include' });
+        } else if (response.ok) {
+            if (!await refreshDashboardSession()) return;
+        }
+        if (!response.ok) throw new Error('Your session has ended. Sign in again.');
+        const dashboardMain = document.querySelector('#dashboard-main');
         if (dashboardMain) dashboardMain.hidden = false;
-        if (!refreshAttempted) scheduleDashboardRefresh();
+        window.dispatchEvent(new Event('dashboard-session-ready'));
+    } catch {
+        signOutDashboard();
     }
 }
 
-signOutButton?.addEventListener('click', signOutDashboard);
+document.querySelector('#dashboard-back-button')?.addEventListener('click', signOutDashboard);
 initializeDashboardSession();

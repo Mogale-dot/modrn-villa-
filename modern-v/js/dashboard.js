@@ -1,5 +1,9 @@
-const API_ROOT = 'http://127.0.0.1:8000/api';
-const DASHBOARD_TOKEN_KEY = 'modernVillaDashboardAccessToken';
+const API_ROOT = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+    ? `${window.location.protocol}//${window.location.hostname}:8000/api`
+    : '/api';
+function csrfToken() {
+    return document.cookie.split('; ').find((entry) => entry.startsWith('mv_csrf='))?.split('=').slice(1).join('=') || '';
+}
 const pageSize = 100;
 let currentTotal = 0;
 let searchTimer;
@@ -16,14 +20,13 @@ const enquiryFormStatus = document.querySelector('#enquiry-form-status');
 const enquiryDialogTitle = document.querySelector('#enquiry-dialog-title');
 
 async function dashboardFetch(path, options = {}) {
-    const token = sessionStorage.getItem(DASHBOARD_TOKEN_KEY);
-    if (!token) throw new Error('Your session has ended. Sign in again.');
-
+    const method = options.method || 'GET';
     const response = await fetch(`${API_ROOT}${path}`, {
         ...options,
+        credentials: 'include',
         headers: {
             ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-            Authorization: `Bearer ${token}`,
+            ...(!['GET', 'HEAD', 'OPTIONS'].includes(method) ? { 'X-CSRF-Token': csrfToken() } : {}),
             ...options.headers
         }
     });
@@ -147,18 +150,24 @@ function openCreateDialog() {
     enquiryDialog.showModal();
 }
 
-function openEditDialog(enquiry) {
-    enquiryForm.reset();
-    enquiryForm.elements.id.value = enquiry.id;
-    for (const field of enquiryForm.elements) {
-        if (field.name && Object.hasOwn(enquiry, field.name)) {
-            field.value = enquiry[field.name] ?? '';
+async function openEditDialog(enquiry) {
+    try {
+        // The list response contains only table columns; fetch private details when needed for editing.
+        const details = await dashboardFetch(`/enquiries/${encodeURIComponent(enquiry.id)}`);
+        enquiryForm.reset();
+        enquiryForm.elements.id.value = details.id;
+        for (const field of enquiryForm.elements) {
+            if (field.name && Object.hasOwn(details, field.name)) {
+                field.value = details[field.name] ?? '';
+            }
         }
+        enquiryDialogTitle.textContent = 'View / edit enquiry';
+        enquiryFormStatus.textContent = '';
+        document.querySelector('#enquiry-save-button').textContent = 'Save changes';
+        enquiryDialog.showModal();
+    } catch (error) {
+        dataStatus.textContent = error.message;
     }
-    enquiryDialogTitle.textContent = 'View / edit enquiry';
-    enquiryFormStatus.textContent = '';
-    document.querySelector('#enquiry-save-button').textContent = 'Save changes';
-    enquiryDialog.showModal();
 }
 
 async function saveEnquiry(event) {
@@ -220,4 +229,4 @@ enquiryForm.addEventListener('submit', saveEnquiry);
 document.querySelector('#enquiry-cancel-button').addEventListener('click', () => enquiryDialog.close());
 document.querySelector('#enquiry-dialog-close').addEventListener('click', () => enquiryDialog.close());
 
-if (sessionStorage.getItem(DASHBOARD_TOKEN_KEY)) loadEnquiries();
+window.addEventListener('dashboard-session-ready', loadEnquiries);

@@ -3,7 +3,10 @@ const resetUpdateForm = document.querySelector('#dashboard-reset-update-form');
 const resetStatus = document.querySelector('#dashboard-reset-status');
 const resetTitle = document.querySelector('#dashboard-reset-title');
 const resetIntro = document.querySelector('#dashboard-reset-intro');
-const resetApi = 'http://127.0.0.1:8000/api/dashboard';
+const resetApiRoot = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+    ? `${window.location.protocol}//${window.location.hostname}:8000/api`
+    : '/api';
+const resetApi = `${resetApiRoot}/dashboard`;
 
 function readRecoverySession() {
     const params = new URLSearchParams(window.location.hash.slice(1));
@@ -34,6 +37,7 @@ resetRequestForm?.addEventListener('submit', async (event) => {
     try {
         const response = await fetch(`${resetApi}/password-reset`, {
             method: 'POST',
+            credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email: new FormData(resetRequestForm).get('email') })
         });
@@ -65,6 +69,7 @@ resetUpdateForm?.addEventListener('submit', async (event) => {
     try {
         const response = await fetch(`${resetApi}/password-update`, {
             method: 'POST',
+            credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 access_token: recoverySession.accessToken,
