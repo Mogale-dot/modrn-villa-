@@ -1,7 +1,6 @@
 const API_ROOT = 'http://127.0.0.1:8000/api';
 const DASHBOARD_TOKEN_KEY = 'modernVillaDashboardAccessToken';
-const pageSize = 20;
-let currentPage = 1;
+const pageSize = 100;
 let currentTotal = 0;
 let searchTimer;
 
@@ -11,8 +10,6 @@ const searchInput = document.querySelector('#enquiry-search');
 const statusFilter = document.querySelector('#enquiry-status-filter');
 const typeFilter = document.querySelector('#enquiry-type-filter');
 const pageStatus = document.querySelector('#dashboard-page-status');
-const previousPageButton = document.querySelector('#dashboard-prev-page');
-const nextPageButton = document.querySelector('#dashboard-next-page');
 const enquiryDialog = document.querySelector('#enquiry-dialog');
 const enquiryForm = document.querySelector('#enquiry-form');
 const enquiryFormStatus = document.querySelector('#enquiry-form-status');
@@ -110,7 +107,7 @@ function renderEnquiries(items) {
 async function loadEnquiries() {
     dataStatus.textContent = 'Loading enquiries…';
     enquiryBody.replaceChildren();
-    const params = new URLSearchParams({ page: String(currentPage), page_size: String(pageSize) });
+    const params = new URLSearchParams({ page: '1', page_size: String(pageSize) });
     const q = searchInput.value.trim();
     if (q) params.set('q', q);
     if (statusFilter.value) params.set('status', statusFilter.value);
@@ -119,17 +116,20 @@ async function loadEnquiries() {
     try {
         const result = await dashboardFetch(`/enquiries?${params}`);
         currentTotal = result.total;
-        renderEnquiries(result.items);
+        const items = [...result.items];
+        while (items.length < currentTotal) {
+            params.set('page', String(Math.floor(items.length / pageSize) + 1));
+            const nextResult = await dashboardFetch(`/enquiries?${params}`);
+            if (!nextResult.items.length) break;
+            items.push(...nextResult.items);
+        }
+        renderEnquiries(items);
         setText('stat-total', result.stats.total);
         setText('stat-new', result.stats.new);
         setText('stat-quotes', result.stats.quotes);
         setText('stat-3d', result.stats.interested_in_3d);
 
-        const first = currentTotal ? (currentPage - 1) * pageSize + 1 : 0;
-        const last = Math.min(currentPage * pageSize, currentTotal);
-        pageStatus.textContent = `Showing ${first}–${last} of ${currentTotal}`;
-        previousPageButton.disabled = currentPage <= 1;
-        nextPageButton.disabled = last >= currentTotal;
+        pageStatus.textContent = `Showing ${items.length} ${items.length === 1 ? 'enquiry' : 'enquiries'}`;
         dataStatus.textContent = result.items.length ? '' : 'No enquiries match these filters.';
     } catch (error) {
         dataStatus.textContent = error.message;
@@ -195,7 +195,6 @@ async function deleteEnquiry(enquiry) {
     dataStatus.textContent = 'Deleting enquiry…';
     try {
         await dashboardFetch(`/enquiries/${encodeURIComponent(enquiry.id)}`, { method: 'DELETE' });
-        if (currentPage > 1 && (currentPage - 1) * pageSize >= currentTotal - 1) currentPage -= 1;
         await loadEnquiries();
     } catch (error) {
         dataStatus.textContent = error.message;
@@ -205,26 +204,18 @@ async function deleteEnquiry(enquiry) {
 window.addEventListener('dashboard-signed-out', () => {
     enquiryBody.replaceChildren();
     dataStatus.textContent = 'Sign in to load enquiries.';
-    pageStatus.textContent = 'Page 1';
-    previousPageButton.disabled = true;
-    nextPageButton.disabled = true;
+    pageStatus.textContent = 'All enquiries';
     for (const id of ['stat-total', 'stat-new', 'stat-quotes', 'stat-3d']) setText(id, '—');
 });
 
 document.querySelector('#dashboard-add-button').addEventListener('click', openCreateDialog);
 document.querySelector('#dashboard-refresh-button').addEventListener('click', loadEnquiries);
-document.querySelector('#dashboard-prev-page').addEventListener('click', () => {
-    if (currentPage > 1) { currentPage -= 1; loadEnquiries(); }
-});
-document.querySelector('#dashboard-next-page').addEventListener('click', () => {
-    if (currentPage * pageSize < currentTotal) { currentPage += 1; loadEnquiries(); }
-});
 searchInput.addEventListener('input', () => {
     window.clearTimeout(searchTimer);
-    searchTimer = window.setTimeout(() => { currentPage = 1; loadEnquiries(); }, 250);
+    searchTimer = window.setTimeout(loadEnquiries, 250);
 });
-statusFilter.addEventListener('change', () => { currentPage = 1; loadEnquiries(); });
-typeFilter.addEventListener('change', () => { currentPage = 1; loadEnquiries(); });
+statusFilter.addEventListener('change', loadEnquiries);
+typeFilter.addEventListener('change', loadEnquiries);
 enquiryForm.addEventListener('submit', saveEnquiry);
 document.querySelector('#enquiry-cancel-button').addEventListener('click', () => enquiryDialog.close());
 document.querySelector('#enquiry-dialog-close').addEventListener('click', () => enquiryDialog.close());
