@@ -61,6 +61,14 @@ document.querySelectorAll('[data-video-slider]').forEach((slider) => {
             dots[slideIndex].setAttribute('aria-current', String(isActive));
         });
 
+        const activeVideo = slides[activeIndex].querySelector('video');
+        if (activeVideo) {
+            activeVideo.muted = true;
+            activeVideo.play().catch(() => {
+                // Browsers may block autoplay; the visible video controls remain available.
+            });
+        }
+
         if (status) status.textContent = `Video ${activeIndex + 1} of ${slides.length}`;
     }
 
