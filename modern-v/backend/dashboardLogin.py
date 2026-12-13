@@ -116,7 +116,7 @@ def session_response(result):
 
 @router.post(
     "/dashboard/login",
-    dependencies=[Depends(rate_limit(limit=3, window_seconds=10 * 60))],
+    dependencies=[Depends(rate_limit(limit=4, window_seconds=10 * 60))],
 )
 def dashboard_login(credentials: DashboardLoginRequest, request: Request, response: Response):
     check_request_origin(request, required=True)

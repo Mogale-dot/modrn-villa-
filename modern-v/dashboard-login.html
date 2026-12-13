@@ -12,7 +12,7 @@
 </head>
 <body class="dashboard-body">
     <header class="dashboard-topbar">
-        <a class="dashboard-brand" href="index.html"><span>Modern Villa</span><small>OWNER PORTAL</small></a>
+        <a class="brand dashboard-brand" href="index.html" aria-label="Modern Villa home"><span class="brand-title">Modern Villa</span><span class="brand-subtitle">OWNER PORTAL</span></a>
         <a class="dashboard-site-link" href="index.html">View website</a>
     </header>
     <main class="dashboard-main">
@@ -27,7 +27,13 @@
                 </div>
                 <div class="dashboard-field">
                     <label for="dashboard-password">Password</label>
-                    <input id="dashboard-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+                    <div class="dashboard-password-wrap">
+                        <input id="dashboard-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+                        <button class="password-visibility-toggle" type="button" aria-label="Show password" aria-pressed="false">
+                            <svg class="password-eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            <svg class="password-eye-off-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.8 15.8 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.1 0 2.1-.2 3-.5"></path></svg>
+                        </button>
+                    </div>
                 </div>
                 <a class="dashboard-forgot-link" href="dashboard-reset.html">Forgot password?</a>
                 <button class="dashboard-primary-button" type="submit">Sign in</button>

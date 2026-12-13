@@ -1,8 +1,18 @@
 const loginForm = document.querySelector('#dashboard-login-form');
 const loginStatus = document.querySelector('#dashboard-login-status');
+const passwordInput = document.querySelector('#dashboard-password');
+const passwordVisibilityToggle = document.querySelector('.password-visibility-toggle');
 const API_ROOT = ['localhost', '127.0.0.1'].includes(window.location.hostname)
     ? `${window.location.protocol}//${window.location.hostname}:8000/api`
     : '/api';
+
+passwordVisibilityToggle?.addEventListener('click', () => {
+    const isVisible = passwordInput.type === 'text';
+    passwordInput.type = isVisible ? 'password' : 'text';
+    passwordVisibilityToggle.setAttribute('aria-pressed', String(!isVisible));
+    passwordVisibilityToggle.setAttribute('aria-label', isVisible ? 'Show password' : 'Hide password');
+});
+
 let loginCooldownUntil = 0;
 let loginCooldownTimer;
 
