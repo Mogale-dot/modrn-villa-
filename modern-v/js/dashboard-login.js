@@ -2,9 +2,8 @@ const loginForm = document.querySelector('#dashboard-login-form');
 const loginStatus = document.querySelector('#dashboard-login-status');
 const passwordInput = document.querySelector('#dashboard-password');
 const passwordVisibilityToggle = document.querySelector('.password-visibility-toggle');
-const API_ROOT = ['localhost', '127.0.0.1'].includes(window.location.hostname)
-    ? `${window.location.protocol}//${window.location.hostname}:8000/api`
-    : '/api';
+const API_ROOT = "http://192.168.110.148:8000/api";
+    
 
 passwordVisibilityToggle?.addEventListener('click', () => {
     const isVisible = passwordInput.type === 'text';

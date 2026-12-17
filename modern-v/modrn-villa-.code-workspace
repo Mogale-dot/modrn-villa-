@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"path": ".."
+		},
+		{
+			"path": "../../Desktop/modern"
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "modrn-villa-"
+	}
+}
